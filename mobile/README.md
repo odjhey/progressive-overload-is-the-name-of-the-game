@@ -31,7 +31,7 @@ If the native app cannot read its current history, Settings offers **Export raw 
 
 ## Port decisions
 
-The existing web app and its approved design are the product reference. The native port shares its civil training dates, per-group units, stable IDs, attendance and silent deadline timer. A repeat creates a new entry with blank notes. The user explicitly starts rest after saving.
+The existing web app and its approved design are the product reference. The native port shares its civil training dates, per-group units, stable IDs, attendance and silent deadline timer. A repeat creates a new entry with blank notes. Closing a changed draft offers Keep editing or Discard. Save the entry before force-quitting the app. The user explicitly starts rest after saving.
 
 The native app has its own sandbox. Export/import is the bridge to browser data. Training and saved filters are replaced together in one UTF-8 JSON file under Application Support. The app rechecks the destination and reads the file back before it confirms a change. The timer and device preferences use their own files. Regular iOS device-backup settings apply to Application Support. Users can keep a separate portable backup in a location of their choice.
 
@@ -45,4 +45,4 @@ On 8 December 2026, all 12 shared tests passed on the JVM and on Kotlin/Native i
 
 A synthetic three-exercise history traveled from the web app through iOS Files and back into a fresh web log. The two logs matched across exercise and entry IDs, kg/lb/quantity groups, workouts, filters and historical metadata. Separate iPhone checks covered all three original-format imports and byte-for-byte recovery of a damaged history file.
 
-Runtime checks used iOS and iPadOS 26.2. The Xcode simulator linker reports an iOS 17.2 build stamp on Skiko’s ICU data object. Testing on iOS 15 and on a physical device remains open.
+Xcode 26.2 built the simulator app and both Debug and optimized Release apps for arm64 hardware. The device builds used `CODE_SIGNING_ALLOWED=NO`. Runtime checks used iOS and iPadOS 26.2. The simulator linker reports an iOS 17.2 build stamp on Skiko’s ICU data object. Testing on iOS 15 and on a physical device remains open.
