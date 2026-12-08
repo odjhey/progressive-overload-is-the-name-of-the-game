@@ -1,6 +1,6 @@
-# Progressive Overload for iPhone
+# Progressive Overload for iOS
 
-A local-first training log for iPhone, built with Kotlin Multiplatform and Compose Multiplatform. Log, Calendar, Timer and Settings share the Kotlin UI and training model. A small Swift host presents the app. UIKit handles the Files picker and system clipboard.
+An offline training log for iPhone and iPad, built with Kotlin Multiplatform and Compose Multiplatform. Log, Calendar, Timer and Settings share the Kotlin UI and training model. A small Swift host presents the app. UIKit handles the Files picker and system clipboard.
 
 <img src="screenshots/log.png" width="240" alt="iPhone Log with barbell squat, bench press and pull-up entries"> <img src="screenshots/calendar.png" width="240" alt="Calendar showing the same workout day with three entries and confirmed attendance">
 
@@ -26,6 +26,8 @@ Run the shared data and timer tests with `./gradlew :shared:jvmTest`. Run the iP
 3. Confirm replacement, then check the log and calendar. The complete backup carries training and saved filters. Each device keeps its own timer and defaults.
 
 For a few exercises, use **Copy exercises** on the iPhone or **Copy to clipboard** on the web. On the other device, open **Paste import**, preview what will be added, and confirm the merge. A repeated paste skips entries already on the destination. To bring over pre-version-2 exports, use **Import original app files** and review the written/local date interpretation.
+
+If the native app cannot read its current history, Settings offers **Export raw history**. That file preserves the original bytes, including damage that prevents JSON decoding. Keep it separately. A valid complete backup can be inspected in the web app or another installation while the original stays available for recovery.
 
 ## Port decisions
 

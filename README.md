@@ -1,6 +1,6 @@
 # Progressive Overload
 
-A local-first workout log used by friends, built as an offline PWA.
+A local-first workout log used by friends, available as an offline PWA and a native iOS app.
 See [progressive overload](https://en.wikipedia.org/wiki/Progressive_overload).
 Live app: https://gains.odjhey.com.
 
@@ -8,7 +8,7 @@ The [revival mission](docs/revival-mission.md) records rollout status and govern
 product intent. Section 21 records adoption of the approved 26 October designer
 package. Local integration does not publish these changes.
 
-## iPhone app
+## iOS app
 
 The native iPhone port lives in [mobile](mobile/README.md). It uses the same version 2 backup and clipboard transfer formats as the web app. To bring a web log to the iPhone, export a complete backup in the web app’s Settings, then open **Settings → Restore backup** in the iPhone app and choose the file.
 
