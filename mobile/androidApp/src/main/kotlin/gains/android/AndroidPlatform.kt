@@ -31,7 +31,8 @@ internal class AndroidPlatform(
 ) : AppPlatform {
     private val files = activity.filesDir.toPath()
     private val resolver = activity.contentResolver
-    private val clipboard = activity.getSystemService(ClipboardManager::class.java)
+    private val clipboard: ClipboardManager
+        get() = checkNotNull(activity.getSystemService(ClipboardManager::class.java)) { "Android clipboard is unavailable." }
     private var onImport: ((Result<String?>) -> Unit)? = null
     private var onExport: ((Result<Boolean>) -> Unit)? = null
     private var writingDocument = false
