@@ -13,8 +13,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -114,7 +114,8 @@ internal fun CalendarScreen(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(if (entries.size == 1) "1 entry" else entries.size.toString() + " entries", Modifier.weight(1f), color = Muted)
                     Action("+ Entry") { open(EntryRequest(date = selected)) }
-                    FlatAction(if (trained) "✓ Trained" else "Trained", modifier = Modifier.testTag("calendar-attendance").semantics { this.selected = trained }) {
+                    LogButton(if (trained) "✓ Trained" else "Trained", modifier = Modifier.testTag("calendar-attendance"),
+                        fill = if (trained) Ink else Color.White, ink = if (trained) Color.White else Ink, selected = trained) {
                         runCatching { repo.setAttendance(state, selected, !trained) }
                             .onSuccess { onState(it); warning = null }
                             .onFailure { warning = it.message ?: "Could not verify attendance." }
@@ -147,6 +148,6 @@ internal fun CalendarScreen(
 private fun MonthButton(label: String, glyph: String = "›", enabled: Boolean = true, action: () -> Unit) {
     Box(Modifier.size(42.dp).background(Color.White, logShape).border(1.dp, Ink, logShape).clickable(enabled = enabled, role = Role.Button, onClick = action)
         .semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
-        Text(glyph, fontSize = 28.sp, color = if (enabled) Ink else Rule)
+        Text(glyph, Modifier.clearAndSetSemantics {}, fontSize = 28.sp, color = if (enabled) Ink else Rule)
     }
 }

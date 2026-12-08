@@ -162,7 +162,7 @@ private fun AppBody(platform: AppPlatform) {
 
 @Composable
 internal fun Action(label: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Button(onClick, enabled = enabled, contentPadding = PaddingValues(horizontal = 13.dp, vertical = 8.dp)) { Text(label) }
+    Button(onClick, enabled = enabled, shape = MaterialTheme.shapes.small, contentPadding = PaddingValues(horizontal = 13.dp, vertical = 8.dp)) { Text(label) }
 }
 
 @Composable
