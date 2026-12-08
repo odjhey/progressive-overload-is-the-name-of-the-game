@@ -6,6 +6,8 @@
     <true/>
     <key>CFBundleDisplayName</key>
     <string>Progressive Overload</string>
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
     <key>UILaunchScreen</key>
     <dict/>
     <key>UISupportedInterfaceOrientations</key>

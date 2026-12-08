@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		08ACC711DA0C47CA816E6BF1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 35DF2C40716E476998BDA4AE /* PrivacyInfo.xcprivacy */; };
+		02CFB0438B7E40CDBF63557B /* SkikoPrivacy.bundle in Resources */ = {isa = PBXBuildFile; fileRef = CF656928E2CE4A01928ADE8F /* SkikoPrivacy.bundle */; };
 		3E708312D1065CC83F588D65 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F543015C899423D4B01CEB2E /* Assets.xcassets */; };
 		6290C85F0C3668F2C9B801D5 /* ProgressiveOverloadApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B159D2EFC73E0ACA6B430841 /* ProgressiveOverloadApp.swift */; };
 		E2B3AF813F3C4B12A0747F14 /* FilePickerUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E81F2C39C454685B3F8A64A /* FilePickerUITests.swift */; };
@@ -24,6 +26,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		35DF2C40716E476998BDA4AE /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		CF656928E2CE4A01928ADE8F /* SkikoPrivacy.bundle */ = {isa = PBXFileReference; lastKnownFileType = wrapper.plug-in; path = SkikoPrivacy.bundle; sourceTree = "<group>"; };
 		5E81F2C39C454685B3F8A64A /* FilePickerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePickerUITests.swift; sourceTree = "<group>"; };
 		3C6226F6743932881EEC487F /* WorkoutUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutUITests.swift; sourceTree = "<group>"; };
 		B159D2EFC73E0ACA6B430841 /* ProgressiveOverloadApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressiveOverloadApp.swift; sourceTree = "<group>"; };
@@ -39,6 +43,8 @@
 			children = (
 				F543015C899423D4B01CEB2E /* Assets.xcassets */,
 				C117AD187833E2513BD2F553 /* Info.plist */,
+				35DF2C40716E476998BDA4AE /* PrivacyInfo.xcprivacy */,
+				CF656928E2CE4A01928ADE8F /* SkikoPrivacy.bundle */,
 				B159D2EFC73E0ACA6B430841 /* ProgressiveOverloadApp.swift */,
 			);
 			path = iosApp;
@@ -151,6 +157,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				3E708312D1065CC83F588D65 /* Assets.xcassets in Resources */,
+				08ACC711DA0C47CA816E6BF1 /* PrivacyInfo.xcprivacy in Resources */,
+				02CFB0438B7E40CDBF63557B /* SkikoPrivacy.bundle in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
