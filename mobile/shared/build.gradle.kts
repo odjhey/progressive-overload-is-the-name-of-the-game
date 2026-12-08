@@ -1,4 +1,5 @@
 plugins {
+    id("com.android.kotlin.multiplatform.library")
     kotlin("multiplatform")
     kotlin("plugin.serialization")
     kotlin("plugin.compose")
@@ -6,6 +7,11 @@ plugins {
 }
 
 kotlin {
+    android {
+        namespace = "gains.shared"
+        compileSdk = 36
+        minSdk = 26
+    }
     jvm()
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.framework {

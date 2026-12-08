@@ -14,4 +14,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "ProgressiveOverload"
-include(":shared")
+include(":shared", ":androidApp")
