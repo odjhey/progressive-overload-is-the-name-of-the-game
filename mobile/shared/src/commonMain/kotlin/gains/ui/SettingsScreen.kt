@@ -4,11 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -32,6 +34,11 @@ internal fun SettingsScreen(
     var review by remember { mutableStateOf<RestorePreview?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var unopenedUrl by remember { mutableStateOf<String?>(null) }
+    val uriHandler = LocalUriHandler.current
+    fun openWebsite(url: String) {
+        runCatching { uriHandler.openUri(url) }.onFailure { unopenedUrl = url }
+    }
     val fail: (Throwable) -> Unit = { message = it.message ?: "Could not complete the operation." }
     fun export(name: String, make: () -> String) {
         runCatching(make).onFailure(fail).onSuccess { raw ->
@@ -111,9 +118,23 @@ internal fun SettingsScreen(
             }
         }
         if (message != null) Text(message.orEmpty(), Modifier.padding(16.dp))
-        SectionTitle("Progressive Overload")
+        SectionTitle("Offline Progressive Overload")
         Text("Works offline. Your log stays on this device. Keep a backup outside the app.",
             Modifier.padding(start = 16.dp, end = 16.dp, bottom = 20.dp), color = Muted)
+        SettingLink("Privacy policy", "How the app handles your data", true) {
+            openWebsite("https://overload.odjhey.com/privacy/")
+        }
+        SettingLink("Support", "Get help or contact the developer", true) {
+            openWebsite("https://overload.odjhey.com/support/")
+        }
+    }
+    unopenedUrl?.let { url ->
+        AlertDialog(
+            onDismissRequest = { unopenedUrl = null },
+            title = { Text("Could not open a browser") },
+            text = { SelectionContainer { Text(url) } },
+            confirmButton = { TextButton(onClick = { unopenedUrl = null }) { Text("Close") } },
+        )
     }
     if (state != null) {
         val inspectSaved = {
