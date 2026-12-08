@@ -12,9 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import gains.core.*
@@ -129,7 +131,7 @@ private fun EntryFormSheet(
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (form.exerciseId != null) {
                     Text(form.name, Modifier.weight(1f).semantics { heading() }, fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp, lineHeight = 24.sp)
+                        fontSize = 20.sp, lineHeight = 24.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 } else {
                     var hadFocus by remember { mutableStateOf(false) }
                     LogField(form.name, { form = form.copy(name = it) }, "Exercise name",
@@ -163,9 +165,12 @@ private fun EntryFormSheet(
                         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
                             Text("Last · ${prettyDate(previous.trainingDate, today(), true)}",
                                 color = logMuted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            Text(previous.groups.joinToString("   |   ", transform = ::groupLabel),
-                                fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                            if (previous.notes.isNotBlank()) Text(previous.notes, color = logMuted, fontSize = 13.sp)
+                            Text(compactGroups(previous.groups), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        }
+                        if (previous.notes.isNotBlank()) {
+                            Box(Modifier.semantics { contentDescription = "Previous entry has notes; new notes start blank" }) {
+                                LogIcon(LogGlyph.Notes, logMuted)
+                            }
                         }
                         LogIconButton(LogGlyph.Edit, "Edit previous entry") { leave { editSource(previous.id) } }
                     }
@@ -224,8 +229,8 @@ private fun EntryFormSheet(
                 LogProblem(error)
                 if (showDelete && source != null) {
                     Text("Delete this entry?", fontWeight = FontWeight.Bold)
-                    Text("${initial.name} · ${source.trainingDate}\n${source.groups.joinToString(" | ", transform = ::groupLabel)}\nThe entry and its notes will be removed.",
-                        fontSize = 14.sp, lineHeight = 18.sp)
+                    Text("${initial.name} · ${source.trainingDate}\n${compactGroups(source.groups)}\nThe entry and its notes will be removed.",
+                        fontSize = 14.sp, lineHeight = 18.sp, maxLines = 4, overflow = TextOverflow.Ellipsis)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         LogButton("Keep", Modifier.weight(1f)) { showDelete = false }
                         LogButton("Delete", Modifier.weight(1f), fill = MaterialTheme.colorScheme.error, ink = Color.White) {

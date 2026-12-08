@@ -200,7 +200,7 @@ internal fun LogEntryRow(
             Text(if (history) prettyDate(entry.trainingDate, current, true) else name,
                 fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 20.sp)
             val summary = if (history || calendar) entry.groups.joinToString("\n", transform = ::groupLabel)
-                else groupLabel(entry.groups.first()) + if (entry.groups.size > 1) "  +${entry.groups.size - 1}" else ""
+                else compactGroups(entry.groups)
             Text(summary, fontSize = 14.sp, lineHeight = 19.sp)
             if (!history && !calendar) Text(prettyDate(entry.trainingDate, current), fontSize = 12.sp, color = logMuted)
             if (history && entry.notes.isNotBlank()) Text(entry.notes, color = logMuted, fontSize = 13.sp,

@@ -162,6 +162,9 @@ internal fun unitLabel(unit: String): String = if (unit == "lbs") "lb" else unit
 internal fun groupLabel(group: SetGroup): String =
     "${logNumber(group.weight)} ${unitLabel(group.unit)}  ·  ${logNumber(group.sets)} × ${logNumber(group.reps)}"
 
+internal fun compactGroups(groups: List<SetGroup>): String =
+    groupLabel(groups.first()) + if (groups.size > 1) "  +${groups.size - 1}" else ""
+
 private fun entryTime(entry: TrainingEntry): Long =
     (entry.recordedAt ?: entry.performedAt)?.let { sourceInstant(it, TimeZone.currentSystemDefault())?.toEpochMilliseconds() } ?: 0L
 
