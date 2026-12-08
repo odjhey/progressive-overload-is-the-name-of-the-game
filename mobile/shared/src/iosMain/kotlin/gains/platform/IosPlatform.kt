@@ -82,7 +82,13 @@ internal class IosPlatform(private val host: () -> UIViewController) : AppPlatfo
 
     private fun present(picker: UIDocumentPickerViewController, finished: (NSURL?) -> Unit) {
         check(pickerDelegate == null) { "Finish the open file picker first." }
-        var presenter = host()
+        val hostWindow = checkNotNull(host().view.window) { "The app window has closed." }
+        // Compose presents sheets in a separate, higher-level window in this scene.
+        // Presenting from the underlying SwiftUI host puts Files underneath the sheet.
+        val visible = hostWindow.windowScene?.windows.orEmpty().filterIsInstance<UIWindow>()
+            .asReversed().filter { !it.isHidden() && it.alpha > 0.0 && it.rootViewController != null }
+        val front = visible.maxByOrNull { it.windowLevel } ?: hostWindow
+        var presenter = checkNotNull(front.rootViewController) { "The app window has closed." }
         while (presenter.presentedViewController != null) presenter = presenter.presentedViewController!!
         check(presenter.view.window != null) { "The file picker could not be opened." }
         picker.modalPresentationStyle = UIModalPresentationFullScreen

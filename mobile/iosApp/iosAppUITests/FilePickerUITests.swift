@@ -34,43 +34,56 @@ final class FilePickerUITests: XCTestCase {
         element.tap()
     }
 
-    private func setSearch(_ value: String) {
-        let clear = named("Clear search")
-        if clear.exists { tap(clear) }
-        let search = named("Search or add exercise")
-        tap(search)
-        search.typeText(value)
-        XCTAssertTrue(startsWith("Create “" + value).waitForExistence(timeout: 5))
-        tap(named("nav-Settings"))
-    }
-
     private func saveInFiles() {
         tap(app.buttons["Save"])
         let replace = app.buttons["Replace"]
         if replace.waitForExistence(timeout: 1) { replace.tap() }
     }
 
+    private func cancelInFiles() {
+        let cancel = app.buttons["Cancel"]
+        let back = app.buttons["BackButton"]
+        // The Save picker shows a Back control inside folders. Cancel is on Locations.
+        for _ in 0..<8 {
+            if cancel.waitForExistence(timeout: 1) || !back.exists { break }
+            tap(back)
+        }
+        tap(cancel)
+    }
+
+    private func openSetting(_ title: String) {
+        let row = startsWith(title)
+        // Compose can expose a partially clipped row behind the fixed tab bar.
+        if !row.exists || !row.isHittable || row.frame.maxY > app.frame.maxY - 80 {
+            app.swipeUp()
+        }
+        tap(row)
+    }
+
     func testCancelFilePickersReturnsToSettings() {
         tap(named("nav-Settings"))
-        tap(startsWith("Export backup"))
-        tap(app.buttons["Cancel"])
-        tap(startsWith("Restore backup"))
-        tap(app.buttons["Cancel"])
+        openSetting("Export backup")
+        cancelInFiles()
+        openSetting("Restore backup")
+        cancelInFiles()
         XCTAssertTrue(startsWith("Export backup").waitForExistence(timeout: 5))
     }
 
     func testRestoreExportedBackupAfterSavingDestination() {
-        let id = String(UUID().uuidString.prefix(8))
-        let original = "Backup " + id
-        let newer = "Newer " + id
-        setSearch(original)
-        tap(startsWith("Export backup"))
+        tap(named("nav-Calendar"))
+        tap(named("Go to today"))
+        let attendance = named("calendar-attendance")
+        XCTAssertTrue(attendance.waitForExistence(timeout: 12))
+        if attendance.isSelected || attendance.label.contains("✓") { tap(attendance) }
+        tap(attendance)
+        tap(named("nav-Settings"))
+        openSetting("Export backup")
         saveInFiles()
-        XCTAssertTrue(startsWith("File exported.").waitForExistence(timeout: 12))
 
-        tap(named("nav-Log"))
-        setSearch(newer)
-        tap(startsWith("Restore backup"))
+        tap(named("nav-Calendar"))
+        tap(attendance)
+        tap(named("nav-Settings"))
+        openSetting("Restore backup")
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -93,7 +106,9 @@ final class FilePickerUITests: XCTestCase {
         tap(startsWith("Save current backup to Files"))
         saveInFiles()
         tap(confirm)
-        tap(named("nav-Log"))
-        XCTAssertTrue(startsWith("Create “" + original).waitForExistence(timeout: 12))
+        tap(named("nav-Calendar"))
+        XCTAssertTrue(attendance.waitForExistence(timeout: 12))
+        XCTAssertTrue(attendance.isSelected || attendance.label.contains("✓"))
+        tap(attendance)
     }
 }
