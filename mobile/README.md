@@ -29,4 +29,6 @@ The existing web app and its approved design are the product reference. The nati
 
 The native app has its own sandbox. Export/import is the bridge to browser data. Training and saved filters are replaced together in one UTF-8 JSON file under Application Support. The app rechecks the destination and reads the file back before it confirms a change. The timer and device preferences use their own files. Regular iOS device-backup settings apply to Application Support. Users can keep a separate portable backup in a location of their choice.
 
+Historical records can carry fields from older versions of the web app. The port preserves those fields through a complete backup round trip. Turning off attendance keeps a workout that still has notes, metadata or linked entries. Clipboard import keeps the destination’s copy of an existing entry and reports differences in the preview. If conflicting identifiers make a match ambiguous, import stops before writing.
+
 The Apple targets are arm64 iPhone and Apple Silicon simulator. The JVM target runs the shared tests. The iOS deployment target is 15.0.
