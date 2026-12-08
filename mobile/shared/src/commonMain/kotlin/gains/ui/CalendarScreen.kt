@@ -12,6 +12,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -112,7 +114,7 @@ internal fun CalendarScreen(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(if (entries.size == 1) "1 entry" else entries.size.toString() + " entries", Modifier.weight(1f), color = Muted)
                     Action("+ Entry") { open(EntryRequest(date = selected)) }
-                    FlatAction(if (trained) "✓ Trained" else "Trained") {
+                    FlatAction(if (trained) "✓ Trained" else "Trained", modifier = Modifier.testTag("calendar-attendance").semantics { this.selected = trained }) {
                         runCatching { repo.setAttendance(state, selected, !trained) }
                             .onSuccess { onState(it); warning = null }
                             .onFailure { warning = it.message ?: "Could not verify attendance." }

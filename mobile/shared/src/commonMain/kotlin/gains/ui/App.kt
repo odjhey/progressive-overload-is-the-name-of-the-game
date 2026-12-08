@@ -166,8 +166,8 @@ internal fun Action(label: String, enabled: Boolean = true, onClick: () -> Unit)
 }
 
 @Composable
-internal fun FlatAction(label: String, enabled: Boolean = true, onClick: () -> Unit) {
-    TextButton(onClick, enabled = enabled, colors = ButtonDefaults.textButtonColors(contentColor = Ink),
+internal fun FlatAction(label: String, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    TextButton(onClick, modifier = modifier, enabled = enabled, colors = ButtonDefaults.textButtonColors(contentColor = Ink),
         contentPadding = PaddingValues(horizontal = 8.dp)) { Text(label) }
 }
 
