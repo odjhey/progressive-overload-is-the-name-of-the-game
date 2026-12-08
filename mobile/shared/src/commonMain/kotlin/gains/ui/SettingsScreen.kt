@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -157,7 +158,7 @@ private fun SettingLink(label: String, description: String, enabled: Boolean, cl
             Text(label, fontWeight = FontWeight.SemiBold, color = if (enabled) Ink else Muted)
             Text(description, color = Muted, style = MaterialTheme.typography.bodySmall)
         }
-        Text("›", color = Muted, fontSize = 20.sp)
+        Text("›", Modifier.clearAndSetSemantics {}, color = Muted, fontSize = 20.sp)
     }
     HorizontalDivider(color = Rule)
 }

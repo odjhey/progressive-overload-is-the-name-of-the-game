@@ -106,7 +106,8 @@ internal fun LogButton(
             }
             .padding(horizontal = 8.dp, vertical = 5.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(label, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 18.sp,
+    ) { Text(label, modifier = if (description == null) Modifier else Modifier.clearAndSetSemantics {},
+        fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 18.sp,
         color = foreground, textAlign = TextAlign.Center) }
 }
 
@@ -134,7 +135,7 @@ internal fun LogField(
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 leading?.invoke()
                 Box(Modifier.weight(1f).padding(vertical = 9.dp)) {
-                    if (value.isEmpty()) Text(label, fontSize = 16.sp, lineHeight = 21.sp, color = logMuted)
+                    if (value.isEmpty()) Text(label, Modifier.clearAndSetSemantics {}, fontSize = 16.sp, lineHeight = 21.sp, color = logMuted)
                     field()
                 }
                 trailing?.invoke()

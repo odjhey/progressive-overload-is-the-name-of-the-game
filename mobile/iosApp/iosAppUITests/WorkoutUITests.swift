@@ -1,5 +1,4 @@
 import XCTest
-import UIKit
 
 final class WorkoutUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -44,18 +43,22 @@ final class WorkoutUITests: XCTestCase {
         add(attachment)
     }
 
+    private func createEntry(_ name: String, captureEditor: Bool = false) {
+        let search = app.textViews.matching(NSPredicate(format: "label BEGINSWITH %@", "Search or add exercise")).firstMatch
+        if named("Clear search").exists { tap(named("Clear search")) }
+        tap(search)
+        app.typeText(name)
+        tap(beginning("Create “" + name))
+        tap(beginning("Plus "))
+        if captureEditor { screenshot("Entry editor") }
+        tap(named("Save"))
+    }
+
     func testRecordRepeatAndRelaunch() throws {
         let name = "Front squat " + String(UUID().uuidString.prefix(5))
-        let search = named("Search or add exercise")
-        tap(search)
-        if named("Clear search").exists { tap(named("Clear search")); tap(search) }
-        search.typeText(name)
-        tap(beginning("Create “" + name))
-        tap(named("Plus 2.5 weight"))
-        screenshot("Entry editor")
-        tap(named("Save"))
+        createEntry(name, captureEditor: true)
         tap(beginning("Repeat " + name + " from "))
-        tap(named("Plus 2.5 weight"))
+        tap(beginning("Plus "))
         tap(named("Save"))
         app.terminate()
         app.launch()
@@ -68,7 +71,7 @@ final class WorkoutUITests: XCTestCase {
 
     func testCalendarAttendanceAndRestControls() throws {
         tap(named("nav-Calendar"))
-        tap(named("Previous month"))
+        tap(beginning("Previous month"))
         let mark = named("calendar-attendance")
         XCTAssertTrue(mark.waitForExistence(timeout: 12))
         if mark.isSelected || mark.label.contains("✓") { tap(mark) }
@@ -77,7 +80,7 @@ final class WorkoutUITests: XCTestCase {
         screenshot("Calendar attendance")
         tap(mark)
         tap(named("nav-Timer"))
-        tap(named("Start 1:00 rest timer"))
+        tap(beginning("Start 1:00 rest timer"))
         XCTAssertTrue(named("Restart").waitForExistence(timeout: 10))
         tap(named("+30 s"))
         tap(named("Close"))
@@ -91,28 +94,34 @@ final class WorkoutUITests: XCTestCase {
     }
 
     func testClipboardMergeKeepsExistingEntries() throws {
-        let prefix = "clipboard-" + UUID().uuidString
-        let name = "Kettlebell " + String(prefix.suffix(5))
-        let group: [String: Any] = ["id": prefix + "-g", "sets": 2, "reps": 8, "weight": 16, "unit": "kg"]
-        let entry: [String: Any] = ["id": prefix + "-entry", "exerciseId": prefix, "groups": [group],
-                                    "trainingDate": "2024-02-29", "recordedAt": NSNull(), "notes": "Paused"]
-        let training: [String: Any] = ["version": 2, "revision": 0, "workouts": [],
-                                       "exercises": [["id": prefix, "name": name, "tags": ["Pull"]]], "entries": [entry]]
-        let transfer: [String: Any] = ["format": "progressive-overload-transfer", "version": 1,
-                                       "exportedAt": "2024-03-01T00:00:00Z", "training": training]
-        let json = try JSONSerialization.data(withJSONObject: transfer)
-        UIPasteboard.general.string = String(decoding: json, as: UTF8.self)
+        let name = "A transfer " + String(UUID().uuidString.prefix(8))
+        createEntry(name)
+        tap(named("nav-Settings"))
+        tap(beginning("Copy exercises"))
+        let choice = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label == %@ AND elementType != %d", name, XCUIElement.ElementType.staticText.rawValue)
+        ).firstMatch
+        tap(choice)
+        let copy = named("Copy to clipboard")
+        if !copy.isHittable { app.swipeUp() }
+        tap(copy)
+        XCTAssertTrue(beginning("Copied.").waitForExistence(timeout: 5))
+        tap(named("Close"))
+
+        // Remove only this test's entry. Its exported copy stays on the app's
+        // own pasteboard, exercising import without a cross-app consent sheet.
+        tap(named("nav-Log"))
+        tap(beginning("Edit " + name + " from "))
+        tap(named("Delete entry"))
+        tap(named("Delete"))
         tap(named("nav-Settings"))
         tap(beginning("Paste import"))
         tap(named("Paste from clipboard"))
-        let allow = app.buttons["Allow Paste"]
-        if allow.waitForExistence(timeout: 2) { allow.tap() }
         tap(named("Preview merge"))
         XCTAssertTrue(beginning("Add 1 entry").waitForExistence(timeout: 5))
         tap(named("Merge into log"))
         tap(beginning("Paste import"))
         tap(named("Paste from clipboard"))
-        if allow.waitForExistence(timeout: 2) { allow.tap() }
         tap(named("Preview merge"))
         XCTAssertTrue(beginning("Already here: 1").waitForExistence(timeout: 5))
         screenshot("Clipboard merge preview")

@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
@@ -105,7 +106,8 @@ internal fun ChoiceRow(labels: List<String>, chosen: Int, choiceLabel: ((String)
                 }.selectable(index == chosen, role = Role.RadioButton) { onChoice(index) }
                     .defaultMinSize(minWidth = 44.dp, minHeight = 44.dp).padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center) {
-                    Text(label, fontWeight = if (index == chosen) FontWeight.Bold else FontWeight.Medium)
+                    Text(label, modifier = if (choiceLabel == null) Modifier else Modifier.clearAndSetSemantics {},
+                        fontWeight = if (index == chosen) FontWeight.Bold else FontWeight.Medium)
                 }
             }
         }
