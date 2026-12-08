@@ -41,14 +41,13 @@ final class FilePickerUITests: XCTestCase {
     }
 
     private func cancelInFiles() {
-        let cancel = app.buttons["Cancel"]
-        let back = app.buttons["BackButton"]
-        // The Save picker shows a Back control inside folders. Cancel is on Locations.
-        for _ in 0..<8 {
-            if cancel.waitForExistence(timeout: 1) || !back.exists { break }
-            tap(back)
-        }
-        tap(cancel)
+        let header = app.navigationBars.firstMatch
+        XCTAssertTrue(header.waitForExistence(timeout: 20))
+        // Both native pickers support dragging the sheet down from any remembered folder.
+        let top = header.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
+        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9))
+        top.press(forDuration: 0.05, thenDragTo: bottom)
+        XCTAssertTrue(header.waitForNonExistence(timeout: 12))
     }
 
     private func openSetting(_ title: String) {
