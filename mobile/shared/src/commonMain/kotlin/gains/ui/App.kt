@@ -45,8 +45,10 @@ private enum class Slot { Log, Calendar, Timer, Settings }
 fun App(platform: AppPlatform) {
     val corner = RoundedCornerShape(5.dp)
     MaterialTheme(colorScheme = appColors, shapes = Shapes(corner, corner, corner, corner, corner)) {
-        Surface {
-            AppBody(platform)
+        Surface(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                AppBody(platform)
+            }
         }
     }
 }
@@ -81,7 +83,7 @@ private fun AppBody(platform: AppPlatform) {
             feedback = null
         }
     }
-    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+    Column(Modifier.fillMaxHeight().widthIn(max = 768.dp).fillMaxWidth().safeDrawingPadding()) {
         Box(Modifier.fillMaxWidth().weight(1f)) {
             when {
                 section == Slot.Settings.name -> SettingsScreen(
