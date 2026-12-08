@@ -17,7 +17,7 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme ProgressiveOverload \
   -configuration Debug -destination 'generic/platform=iOS Simulator' build
 ```
 
-Run the shared data and timer tests with `./gradlew :shared:jvmTest`. Run the iPhone UI tests with **Product → Test** in Xcode on a disposable simulator. The UI tests create synthetic exercises and change timer and attendance settings. For a personal iPhone, choose your Apple development team in Signing & Capabilities and select the connected phone as the run destination.
+Run the shared data and timer tests with `./gradlew :shared:jvmTest`. Run the iPhone UI tests with **Product → Test** in Xcode on a disposable simulator. The tests create, export and replace synthetic training data, then check the calendar, timer and clipboard. For a personal iPhone or iPad, choose your Apple development team in Signing & Capabilities and select the connected device as the run destination.
 
 ## Move a log between the web app and iPhone
 
@@ -37,4 +37,12 @@ The native app has its own sandbox. Export/import is the bridge to browser data.
 
 Historical records can carry fields from older versions of the web app. The port preserves those fields through a complete backup round trip. Turning off attendance keeps a workout that still has notes, metadata or linked entries. Clipboard import keeps the destination’s copy of an existing entry and reports differences in the preview. If conflicting identifiers make a match ambiguous, import stops before writing.
 
-The Apple targets are arm64 iPhone and Apple Silicon simulator. The JVM target runs the shared tests. The iOS deployment target is 15.0.
+The Apple targets support arm64 iPhones and iPads and the Apple Silicon simulator. The JVM target runs the shared tests. The iOS deployment target is 15.0.
+
+## Verification
+
+On 8 December 2026, all 12 shared tests passed on the JVM and on Kotlin/Native in an iPhone SE (3rd generation) simulator. All five iPhone UI tests passed, covering record and repeat across relaunch, calendar attendance and rest, clipboard merging, Files cancellation and restore after saving a safety backup. An 11-inch iPad Air simulator also recorded and repeated an exercise, recovered both entries after relaunch and kept its controls centered after rotation. [iPad landscape capture](screenshots/ipad-landscape.png)
+
+A synthetic three-exercise history traveled from the web app through iOS Files and back into a fresh web log. The two logs matched across exercise and entry IDs, kg/lb/quantity groups, workouts, filters and historical metadata. Separate iPhone checks covered all three original-format imports and byte-for-byte recovery of a damaged history file.
+
+Runtime checks used iOS and iPadOS 26.2. The Xcode simulator linker reports an iOS 17.2 build stamp on Skiko’s ICU data object. Testing on iOS 15 and on a physical device remains open.

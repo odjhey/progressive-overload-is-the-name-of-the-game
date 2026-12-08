@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 final class WorkoutUITests: XCTestCase {
@@ -37,7 +38,7 @@ final class WorkoutUITests: XCTestCase {
     }
 
     private func screenshot(_ name: String) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
@@ -67,6 +68,23 @@ final class WorkoutUITests: XCTestCase {
         let rows = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Repeat " + name + " from "))
         XCTAssertEqual(rows.count, 2)
         screenshot("Saved exercise history")
+
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            defer { XCUIDevice.shared.orientation = .portrait }
+            let landscape = XCTNSPredicateExpectation(
+                predicate: NSPredicate { _, _ in self.app.frame.width > self.app.frame.height },
+                object: nil
+            )
+            XCTAssertEqual(XCTWaiter.wait(for: [landscape], timeout: 10), .completed)
+            XCTAssertTrue(named("nav-Settings").isHittable)
+            let log = named("nav-Log").frame
+            let settings = named("nav-Settings").frame
+            XCTAssertLessThanOrEqual(settings.maxX - log.minX, 769)
+            XCTAssertEqual(log.minX - app.frame.minX, app.frame.maxX - settings.maxX, accuracy: 2)
+            XCTAssertEqual(rows.count, 2)
+            screenshot("Landscape iPad history")
+        }
     }
 
     func testCalendarAttendanceAndRestControls() throws {

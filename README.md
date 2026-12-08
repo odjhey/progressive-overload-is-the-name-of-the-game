@@ -10,7 +10,7 @@ package. Local integration does not publish these changes.
 
 ## iOS app
 
-The native iPhone port lives in [mobile](mobile/README.md). It uses the same version 2 backup and clipboard transfer formats as the web app. To bring a web log to the iPhone, export a complete backup in the web app’s Settings, then open **Settings → Restore backup** in the iPhone app and choose the file.
+The [iPhone and iPad app](mobile/README.md) reads and writes the same version 2 backups and clipboard transfers as the web app. To bring your web log to iOS, export a complete backup in the web app’s Settings. On your iPhone or iPad, open **Settings → Restore backup** and choose that file.
 
 ## Development
 
