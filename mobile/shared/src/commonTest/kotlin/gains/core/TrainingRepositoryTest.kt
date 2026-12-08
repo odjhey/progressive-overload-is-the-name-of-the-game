@@ -92,9 +92,14 @@ class TrainingRepositoryTest {
         assertEquals(e.extra, corrected.extra)
         assertEquals(e.groups, corrected.groups)
         val detachedAttendance = repo.setAttendance(edited, day, false)
-        assertTrue(detachedAttendance.training.workouts.isEmpty())
+        val annotated = detachedAttendance.training.workouts.single()
+        assertFalse(annotated.attendanceConfirmed)
+        assertEquals("gym", annotated.notes)
+        val marked = repo.setAttendance(detachedAttendance, "2024-03-02", true)
+        val unmarked = repo.setAttendance(marked, "2024-03-02", false)
+        assertEquals(listOf(annotated), unmarked.training.workouts)
         assertEquals(1, detachedAttendance.training.entries.size)
-        val removed = repo.setAttendance(repo.restore(repo.previewRestore(detachedAttendance, webBackup)), day, false)
+        val removed = repo.setAttendance(repo.restore(repo.previewRestore(unmarked, webBackup)), day, false)
         assertFalse(removed.training.workouts.single().attendanceConfirmed)
         assertEquals("w", removed.training.entries.single().workoutId)
     }
@@ -139,6 +144,19 @@ class TrainingRepositoryTest {
         assertFails { repo.restore(preview) }
         assertFails { repo.saveEntry(filtered, draft) }
         assertEquals("null", repo.raw())
+    }
+
+    @Test fun malformedControlCharactersArePreservedOnlyInTheRawRecoveryFile() {
+        val legal = webBackup.replace("100 ft", "100\\nft\\tlong\\\" sled\\\\trail")
+        val valid = repo.restore(repo.previewRestore(initial, legal))
+        assertEquals("100\nft\tlong\" sled\\trail", valid.training.entries.single().notes)
+        val durable = memory.values.getValue(TrainingRepository.KEY)
+        val broken = durable.replace("100\\nft", "100\nft")
+        memory.values[TrainingRepository.KEY] = broken
+        assertFails { repo.load() }
+        assertFails { repo.setFilters(valid, SavedFilters("new query")) }
+        assertEquals(broken, repo.raw())
+        assertFails { repo.previewRestore(valid, webBackup.replace("100 ft", "100\tft")) }
     }
 
     @Test fun copiesSelectedExercisesAndMergesWithoutDuplicateOrOverwrite() {
@@ -193,6 +211,15 @@ class TrainingRepositoryTest {
         assertEquals(1, second.summary.skipped)
         assertEquals(0, second.summary.differing)
         assertEquals(merged, repo.merge(second))
+    }
+
+    @Test fun ambiguousRemappedTransferIdCannotSilentlyDropDifferentWork() {
+        val destination = repo.saveEntry(initial, draft.copy(
+            id = "transfer-entry:e", groups = listOf(draft.groups.single().copy(id = "e"))))
+        val original = repo.raw()
+        assertFailsWith<IllegalArgumentException> { repo.previewMerge(destination, webBackup) }
+        assertEquals(original, repo.raw())
+        assertEquals(destination, repo.load())
     }
 
     @Test fun legacyConversionRetainsDuplicateRowsTagOnlyExercisesAndRawSource() {

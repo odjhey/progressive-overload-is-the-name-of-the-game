@@ -187,8 +187,24 @@ private fun JsonElement.validateLiterals() {
     }
 }
 
+// The tree also loses the distinction between escaped and literal controls in
+// quoted text. Check the original bytes' decoded characters before parsing.
+private fun validateControlCharacters(raw: String) {
+    var quoted = false
+    var escaped = false
+    for (ch in raw) {
+        require(ch >= ' ' || !quoted && (ch == '\t' || ch == '\r' || ch == '\n')) {
+            "Control characters in JSON strings must be escaped."
+        }
+        if (escaped) escaped = false
+        else if (quoted && ch == '\\') escaped = true
+        else if (ch == '"') quoted = !quoted
+    }
+}
+
 internal fun parseObject(raw: String, label: String): JsonObject = try {
-    Json.parseToJsonElement(raw.trim()).obj(label).also { it.validateLiterals() }
+    validateControlCharacters(raw)
+    Json.parseToJsonElement(raw).obj(label).also { it.validateLiterals() }
 } catch (e: IllegalArgumentException) {
     throw IllegalArgumentException("$label contains invalid or incomplete JSON.", e)
 }

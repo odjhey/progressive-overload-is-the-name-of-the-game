@@ -135,7 +135,8 @@ class TrainingRepository(private val store: KeyValueStore) {
             doc.workouts.mapNotNull {
                 when {
                     it.trainingDate != date || !it.attendanceConfirmed -> it
-                    it.id in referenced -> it.copy(attendanceConfirmed = false)
+                    it.id in referenced || it.notes.isNotEmpty() || it.metadata != null || it.extra.isNotEmpty() ->
+                        it.copy(attendanceConfirmed = false)
                     else -> null
                 }
             }

@@ -60,7 +60,14 @@ internal fun merged(destination: TrainingDocument, source: TrainingDocument): Pa
         }
         val existing = destinationEntries[id]
         if (existing != null) {
-            if (existing.work() != entry.work()) differing++
+            if (existing.work() != entry.work()) {
+                // A fallback ID could belong to an unrelated real entry. There is no
+                // provenance linking it to this source, so a silent skip would lose work.
+                require(id == entry.id) {
+                    "An incoming entry ID and its replacement ID both conflict with saved records. Keep both backups."
+                }
+                differing++
+            }
         } else {
             used.add(id)
             entryIds[entry.id] = id
