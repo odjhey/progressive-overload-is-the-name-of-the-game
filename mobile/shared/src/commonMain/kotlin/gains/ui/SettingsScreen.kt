@@ -71,7 +71,7 @@ internal fun SettingsScreen(
             SettingLink("Rest timer unavailable", "Open the timer to reload or reset it", true, openTimer)
         }
         SectionTitle("Transfer")
-        SettingLink("Copy exercises", "Choose entries to take to another phone", !busy && !state?.training?.exercises.isNullOrEmpty()) {
+        SettingLink("Copy exercises", "Transfer selected exercises and their history", !busy && !state?.training?.exercises.isNullOrEmpty()) {
             message = null; flow = DataFlow.Copy
         }
         SettingLink("Paste import", "Review and add exercises from the clipboard", !busy && state != null) {

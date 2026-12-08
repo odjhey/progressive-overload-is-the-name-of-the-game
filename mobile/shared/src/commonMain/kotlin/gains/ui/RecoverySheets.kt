@@ -102,7 +102,7 @@ internal fun PasteSheet(platform: AppPlatform, repo: TrainingRepository, state: 
     var error by remember { mutableStateOf("") }
     var preview by remember { mutableStateOf<MergePreview?>(null) }
     var mustReload by remember { mutableStateOf(false) }
-    DataSheet("Paste import", close) {
+    DataSheet("Paste import", { if (mustReload) reload() else close() }) {
         FlatAction("Paste from clipboard") {
             runCatching { platform.pasteText() ?: throw IllegalStateException("The clipboard contains no text.") }
                 .onSuccess { text = it; preview = null; error = "" }.onFailure { error = it.message.orEmpty() }
@@ -145,7 +145,11 @@ internal fun RestoreSheet(platform: AppPlatform, repo: TrainingRepository, previ
     var details by remember { mutableStateOf(datePolicy != null) }
     var mustReload by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
-    DataSheet("Review replacement", { if (!busy) close() }) {
+    DataSheet("Review replacement", {
+        if (!busy) {
+            if (mustReload) reload() else close()
+        }
+    }) {
         Text("From the file", fontWeight = FontWeight.Bold)
         Text(counts(next))
         Text("On this device", fontWeight = FontWeight.Bold)
