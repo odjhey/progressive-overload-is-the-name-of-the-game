@@ -8,6 +8,10 @@ The [revival mission](docs/revival-mission.md) records rollout status and govern
 product intent. Section 21 records adoption of the approved 26 October designer
 package. Local integration does not publish these changes.
 
+## iPhone app
+
+The native iPhone port lives in [mobile](mobile/README.md). It uses the same version 2 backup and clipboard transfer formats as the web app. To bring a web log to the iPhone, export a complete backup in the web app’s Settings, then open **Settings → Restore backup** in the iPhone app and choose the file.
+
 ## Development
 
 Use Node 24 (`.nvmrc`) and Yarn Classic 1.22.22. The supported Node range is

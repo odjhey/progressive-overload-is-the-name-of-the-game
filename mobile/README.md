@@ -1,0 +1,32 @@
+# Progressive Overload for iPhone
+
+A local-first training log for iPhone, built with Kotlin Multiplatform and Compose Multiplatform. Log, Calendar, Timer and Settings share the Kotlin UI and training model. A small Swift host presents the app. UIKit handles the Files picker and system clipboard.
+
+## Run on a simulator
+
+Use an Apple Silicon Mac with Xcode, an installed iOS simulator runtime, and an arm64 JDK 17. The first build downloads the Gradle distribution and Kotlin/Compose dependencies. Open `iosApp/iosApp.xcodeproj`, select **ProgressiveOverload** and an iPhone simulator, and run. Xcode builds the shared Kotlin framework as part of the app build.
+
+To build from this directory, run the following command.
+
+```sh
+xcodebuild -project iosApp/iosApp.xcodeproj -scheme ProgressiveOverload \
+  -configuration Debug -destination 'generic/platform=iOS Simulator' build
+```
+
+Run the shared data and timer tests with `./gradlew :shared:jvmTest`. Run the iPhone UI tests with **Product → Test** in Xcode on a disposable simulator. The UI tests create synthetic exercises and change timer and attendance settings. For a personal iPhone, choose your Apple development team in Signing & Capabilities and select the connected phone as the run destination.
+
+## Move a log between the web app and iPhone
+
+1. In the source app, open Settings and export a complete JSON backup. Keep the file in Files or transfer it to the other device.
+2. In the destination app, choose Restore backup and select that file. Review the incoming and current counts and the training dates. Save the destination safety backup when prompted.
+3. Confirm replacement, then check the log and calendar. The complete backup carries training and saved filters. Each device keeps its own timer and defaults.
+
+For a few exercises, use **Copy exercises** on the iPhone or **Copy to clipboard** on the web. On the other device, open **Paste import**, preview what will be added, and confirm the merge. A repeated paste skips entries already on the destination. To bring over pre-version-2 exports, use **Import original app files** and review the written/local date interpretation.
+
+## Port decisions
+
+The existing web app and its approved design are the product reference. The native port shares its civil training dates, per-group units, stable IDs, attendance and silent deadline timer. A repeat creates a new entry with blank notes. The user explicitly starts rest after saving.
+
+The native app has its own sandbox. Export/import is the bridge to browser data. Training and saved filters are replaced together in one UTF-8 JSON file under Application Support. The app rechecks the destination and reads the file back before it confirms a change. The timer and device preferences use their own files. Regular iOS device-backup settings apply to Application Support. Users can keep a separate portable backup in a location of their choice.
+
+The Apple targets are arm64 iPhone and Apple Silicon simulator. The JVM target runs the shared tests. The iOS deployment target is 15.0.
