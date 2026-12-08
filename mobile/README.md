@@ -34,6 +34,17 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme ProgressiveOverload \
 
 Run the shared data and timer tests with `./gradlew :shared:jvmTest`. Run the iPhone UI tests with **Product → Test** in Xcode on a disposable simulator. The tests create, export and replace synthetic training data, then check the calendar, timer and clipboard. For a personal iPhone or iPad, choose your Apple development team in Signing & Capabilities and select the connected device as the run destination.
 
+## App Store release assets
+
+Xcode bundles two privacy manifests in the iOS archive. The app manifest declares no tracking, collected data types or direct use of required-reason APIs. The Skiko SDK manifest declares file timestamp reason `0A2A.1` for the `stat` and `fstat` calls in Compose's rendering library. App Store Connect also has a separate **App Privacy** questionnaire for the public product page. [App manifest](iosApp/iosApp/PrivacyInfo.xcprivacy) · [Skiko SDK manifest](iosApp/iosApp/SkikoPrivacy.bundle/PrivacyInfo.xcprivacy) · [JetBrains guidance](https://kotlinlang.org/docs/multiplatform/multiplatform-privacy-manifest.html#compose-multiplatform)
+
+In the app version's **Previews and Screenshots** section, use the three portrait PNGs for each display in filename order. They show the training log, a repeat workout draft and the calendar with synthetic training data. [Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+
+| Simulator | App Store display | Native pixels |
+| --- | --- | --- |
+| [iPhone 17 Pro](app-store/screenshots/iphone/) | Dynamic Island, medium | 1206 × 2622 |
+| [iPad Pro 13-inch (M5)](app-store/screenshots/ipad/) | 13-inch iPad | 2064 × 2752 |
+
 ## Move a log between devices
 
 1. In the source app, open Settings and export a complete JSON backup. Keep the file in Files or transfer it to the other device.
@@ -66,4 +77,4 @@ On 8 December 2026, all 12 shared tests passed on the JVM and on Kotlin/Native i
 
 A synthetic three-exercise history traveled from the web app through iOS Files and back into a fresh web log. The two logs matched across exercise and entry IDs, kg/lb/quantity groups, workouts, filters and historical metadata. Separate iPhone checks covered all three original-format imports and byte-for-byte recovery of a damaged history file.
 
-Xcode 26.2 built the simulator app and both Debug and optimized Release apps for arm64 hardware. The device builds used `CODE_SIGNING_ALLOWED=NO`. Runtime checks used iOS and iPadOS 26.2. The simulator linker reports an iOS 17.2 build stamp on Skiko’s ICU data object. Testing on iOS 15 and on a physical device remains open.
+Xcode 26.2 built the simulator app and unsigned Debug and optimized Release apps for arm64 hardware with `CODE_SIGNING_ALLOWED=NO`. A physical iPhone 11 Pro Max installed and launched the development-signed version 1.0 (build 1) from commit `157133d`. The workout and backup tests ran on simulators using iOS and iPadOS 26.2. The simulator linker reports an iOS 17.2 build stamp on Skiko’s ICU data object. Testing on iOS 15 remains open.
