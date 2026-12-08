@@ -10,6 +10,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -62,7 +64,7 @@ internal fun RestSheet(
                 if (end != null) TimerValue(end)
                 else Text(formatTimer(timer.durationSeconds * 1000L), fontWeight = FontWeight.Bold, fontSize = 38.sp)
                 ChoiceRow(listOf(60, 90, 120, 180).map { formatTimer(it * 1000L) },
-                    listOf(60, 90, 120, 180).indexOf(timer.durationSeconds)) { index ->
+                    listOf(60, 90, 120, 180).indexOf(timer.durationSeconds), choiceLabel = { "Start " + it + " rest timer" }) { index ->
                     change { it.startAt(nowMs(), listOf(60, 90, 120, 180)[index]) }
                 }
                 FlatAction(if (custom) "Hide custom duration" else "Custom duration") { custom = !custom }
@@ -94,11 +96,13 @@ internal fun RestSheet(
 }
 
 @Composable
-internal fun ChoiceRow(labels: List<String>, chosen: Int, onChoice: (Int) -> Unit) {
+internal fun ChoiceRow(labels: List<String>, chosen: Int, choiceLabel: ((String) -> String)? = null, onChoice: (Int) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         labels.forEachIndexed { index, label ->
             Surface(color = if (index == chosen) Yellow else Wash, shape = MaterialTheme.shapes.small) {
-                Box(Modifier.selectable(index == chosen, role = Role.RadioButton) { onChoice(index) }
+                Box(Modifier.semantics {
+                    choiceLabel?.let { contentDescription = it(label) }
+                }.selectable(index == chosen, role = Role.RadioButton) { onChoice(index) }
                     .defaultMinSize(minWidth = 44.dp, minHeight = 44.dp).padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center) {
                     Text(label, fontWeight = if (index == chosen) FontWeight.Bold else FontWeight.Medium)

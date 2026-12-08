@@ -48,7 +48,7 @@ internal fun CalendarScreen(
     var warning by remember(selected) { mutableStateOf<String?>(null) }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
-        item {
+        stickyHeader {
             Row(Modifier.fillMaxWidth().background(Yellow).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 MonthButton("Previous month", "‹", first.year > 1 || first.month != Month.JANUARY) {
@@ -60,6 +60,8 @@ internal fun CalendarScreen(
                 MonthButton("Next month", enabled = next.year <= 9999) { choose(next.toString()) }
                 LogIconButton(LogGlyph.Date, "Go to today", Color.White, outlined = true) { choose(today()) }
             }
+        }
+        item {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
                 listOf("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa").forEach {
                     Box(Modifier.weight(1f).height(30.dp), contentAlignment = Alignment.Center) {
@@ -130,7 +132,7 @@ internal fun CalendarScreen(
         }
         items(entries, key = { it.id }) { entry ->
             val exercise = exercises.getValue(entry.exerciseId)
-            LogEntryRow(entry, exercise.name, today(), history = false,
+            LogEntryRow(entry, exercise.name, today(), history = false, calendar = true,
                 onMain = { history(exercise.id) },
                 onOpen = { request -> open(if (request.repeatId != null) request.copy(date = selected) else request) })
             if (entry.notes.isNotBlank()) Text(entry.notes, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 6.dp), color = Muted)

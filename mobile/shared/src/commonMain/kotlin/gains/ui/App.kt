@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -91,6 +92,7 @@ private fun AppBody(platform: AppPlatform) {
                     chooseDuration = { seconds -> changeTimer { it.copy(durationSeconds = seconds) } },
                     reload = { loaded = runCatching { repo.load() } },
                     historyError = loaded.exceptionOrNull()?.message,
+                    openTimer = { showTimer = true },
                 )
                 state == null -> Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     PageTitle("History unavailable")
@@ -123,7 +125,9 @@ private fun AppBody(platform: AppPlatform) {
             Slot.entries.forEach { slot ->
                 val active = if (slot == Slot.Timer) showTimer else slot.name == section
                 Column(
-                    Modifier.weight(1f).testTag("nav-" + slot.name).selectable(active, role = Role.Tab) {
+                    Modifier.weight(1f).testTag("nav-" + slot.name).semantics {
+                        if (slot == Slot.Timer) contentDescription = "Rest timer"
+                    }.selectable(active, role = Role.Tab) {
                         if (slot == Slot.Timer) showTimer = true
                         else { section = slot.name; requestedExercise = null; saved = null; feedback = null }
                     },
@@ -148,7 +152,8 @@ private fun AppBody(platform: AppPlatform) {
                 if (section == Slot.Calendar.name) selectedDay = entry.trainingDate
             },
             onDeleted = { next -> publish(next); request = null; feedback = "Entry deleted" },
-            onClose = { request = null })
+            onClose = { request = null },
+            preferencesWarning = prefs.exceptionOrNull()?.let { "Device preferences could not be read. Check the unit and step before saving. The fallback is kg with a 2.5 step." })
     }
     if (showTimer) RestSheet(clock, { showTimer = false }, changeTimer,
         reload = { clock = runCatching { settings.timer() } },

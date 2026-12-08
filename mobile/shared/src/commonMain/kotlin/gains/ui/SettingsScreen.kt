@@ -25,7 +25,7 @@ internal fun SettingsScreen(
     platform: AppPlatform, repo: TrainingRepository, state: LogState?,
     preferences: Result<Preferences>, timer: Result<RestTimer>, onState: (LogState) -> Unit,
     changePrefs: (String?, Double?) -> Unit, reloadPrefs: () -> Unit, chooseDuration: (Int) -> Unit,
-    reload: () -> Unit, historyError: String?,
+    reload: () -> Unit, historyError: String?, openTimer: () -> Unit,
 ) {
     var flow by remember { mutableStateOf<DataFlow?>(null) }
     var review by remember { mutableStateOf<RestorePreview?>(null) }
@@ -65,6 +65,9 @@ internal fun SettingsScreen(
                     chooseDuration(presets[it])
                 }
             }
+        }
+        if (timer.isFailure) {
+            SettingLink("Rest timer unavailable", "Open the timer to reload or reset it", true, openTimer)
         }
         SectionTitle("Transfer")
         SettingLink("Copy exercises", "Choose entries to take to another phone", !busy && !state?.training?.exercises.isNullOrEmpty()) {
@@ -112,14 +115,20 @@ internal fun SettingsScreen(
             Modifier.padding(start = 16.dp, end = 16.dp, bottom = 20.dp), color = Muted)
     }
     if (state != null) {
+        val inspectSaved = {
+            flow = null
+            review = null
+            reload()
+            message = "Check the current log before importing again."
+        }
         val done: (LogState) -> Unit = {
             onState(it); flow = null; review = null; message = "Saved and verified."
         }
         when (flow) {
             DataFlow.Copy -> CopySheet(platform, repo, state) { flow = null }
-            DataFlow.Paste -> PasteSheet(platform, repo, state, done) { flow = null }
+            DataFlow.Paste -> PasteSheet(platform, repo, state, done, inspectSaved) { flow = null }
             DataFlow.Legacy -> LegacySheet(platform, repo, state, { review = it; flow = DataFlow.Restore }) { flow = null }
-            DataFlow.Restore -> review?.let { RestoreSheet(platform, repo, it, done) { flow = null; review = null } }
+            DataFlow.Restore -> review?.let { RestoreSheet(platform, repo, it, done, inspectSaved) { flow = null; review = null } }
             null -> Unit
         }
     }

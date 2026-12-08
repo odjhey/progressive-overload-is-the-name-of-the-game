@@ -1,6 +1,8 @@
 package gains.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -15,6 +17,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import gains.core.*
 import gains.platform.AppPlatform
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -93,10 +97,11 @@ internal fun CopySheet(platform: AppPlatform, repo: TrainingRepository, state: L
 }
 
 @Composable
-internal fun PasteSheet(platform: AppPlatform, repo: TrainingRepository, state: LogState, done: (LogState) -> Unit, close: () -> Unit) {
+internal fun PasteSheet(platform: AppPlatform, repo: TrainingRepository, state: LogState, done: (LogState) -> Unit, reload: () -> Unit, close: () -> Unit) {
     var text by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
     var preview by remember { mutableStateOf<MergePreview?>(null) }
+    var mustReload by remember { mutableStateOf(false) }
     DataSheet("Paste import", close) {
         FlatAction("Paste from clipboard") {
             runCatching { platform.pasteText() ?: throw IllegalStateException("The clipboard contains no text.") }
@@ -106,7 +111,7 @@ internal fun PasteSheet(platform: AppPlatform, repo: TrainingRepository, state: 
             modifier = Modifier.fillMaxWidth(), maxLines = 5)
         val incoming = preview
         if (incoming == null) {
-            Action("Preview merge", text.isNotBlank()) {
+            Action("Preview merge", !mustReload && text.isNotBlank()) {
                 runCatching { repo.previewMerge(state, text) }.onSuccess { preview = it; error = "" }
                     .onFailure { error = it.message.orEmpty() }
             }
@@ -116,16 +121,17 @@ internal fun PasteSheet(platform: AppPlatform, repo: TrainingRepository, state: 
             Text("Matched exercises: " + s.matchedExercises + ". Referenced workouts to add: " + s.workoutsAdded + ".")
             Text("Already here: " + s.skipped + ". Different entries kept from this phone: " + s.differing + ".")
             Action("Merge into log") {
-                runCatching { repo.merge(incoming) }.onSuccess(done).onFailure { error = it.message.orEmpty(); preview = null }
+                runCatching { repo.merge(incoming) }.onSuccess(done).onFailure { error = it.message.orEmpty(); preview = null; mustReload = true }
             }
         }
         if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
+        if (mustReload) Action("Reload saved log", onClick = reload)
     }
 }
 
 @Composable
 internal fun RestoreSheet(platform: AppPlatform, repo: TrainingRepository, preview: RestorePreview,
-    done: (LogState) -> Unit, close: () -> Unit) {
+    done: (LogState) -> Unit, reload: () -> Unit, close: () -> Unit) {
     val base = preview.base
     val old = base.training
     val next = preview.training
@@ -134,7 +140,10 @@ internal fun RestoreSheet(platform: AppPlatform, repo: TrainingRepository, previ
     var safetySaved by remember(preview) { mutableStateOf(false) }
     var consent by remember(preview) { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
-    var details by remember { mutableStateOf(false) }
+    val legacy = next.metadata?.get("legacy") as? JsonObject
+    val datePolicy = (legacy?.get("datePolicy") as? JsonPrimitive)?.content
+    var details by remember { mutableStateOf(datePolicy != null) }
+    var mustReload by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     DataSheet("Review replacement", { if (!busy) close() }) {
         Text("From the file", fontWeight = FontWeight.Bold)
@@ -143,10 +152,22 @@ internal fun RestoreSheet(platform: AppPlatform, repo: TrainingRepository, previ
         Text(counts(old))
         FlatAction(if (details) "Hide records" else "Review records and dates") { details = !details }
         if (details) {
-            val names = next.exercises.associate { it.id to it.name }
+            val names = remember(next) { next.exercises.associate { it.id to it.name } }
+            if (datePolicy != null) Text("Original date interpretation: " + datePolicy, fontWeight = FontWeight.Bold)
             Text("Saved search: " + preview.filters.term.ifBlank { "(empty)" } + " · Tags: " + preview.filters.tags.joinToString().ifBlank { "(none)" })
-            next.entries.forEach { Text(it.trainingDate + " · " + names[it.exerciseId] + " · " + it.groups.size + " groups") }
-            next.workouts.forEach { Text(it.trainingDate + if (it.attendanceConfirmed) " · Trained" else " · Workout") }
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 240.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(next.entries, key = { it.id }) { entry ->
+                    Column {
+                        Text(entry.trainingDate + " · " + names[entry.exerciseId], fontWeight = FontWeight.SemiBold)
+                        entry.performedAt?.let { Text("Original time: " + it, color = Muted) }
+                        entry.groups.forEach { Text(groupLabel(it)) }
+                        if (entry.notes.isNotBlank()) Text(entry.notes)
+                    }
+                }
+                items(next.workouts, key = { it.id }) {
+                    Text(it.trainingDate + if (it.attendanceConfirmed) " · Trained" else " · Workout")
+                }
+            }
         }
         Text("Replacement uses the file’s training and saved filters. Your timer and unit preferences stay on this phone.")
         if (hasDestination) {
@@ -162,10 +183,11 @@ internal fun RestoreSheet(platform: AppPlatform, repo: TrainingRepository, previ
             }
         }
         CheckLine("Replace the training and filters on this device", consent) { consent = it }
-        Action("Confirm replacement", !busy && consent && (!hasDestination || safetySaved)) {
-            runCatching { repo.restore(preview) }.onSuccess(done).onFailure { error = it.message.orEmpty() }
+        Action("Confirm replacement", !busy && !mustReload && consent && (!hasDestination || safetySaved)) {
+            runCatching { repo.restore(preview) }.onSuccess(done).onFailure { error = it.message.orEmpty(); mustReload = true }
         }
         if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
+        if (mustReload) Action("Reload saved log", onClick = reload)
     }
 }
 
