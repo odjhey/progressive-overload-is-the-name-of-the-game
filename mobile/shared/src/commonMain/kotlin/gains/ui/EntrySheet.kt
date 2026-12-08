@@ -280,4 +280,3 @@ private fun EntryDatePicker(value: String, onDismiss: () -> Unit, onDate: (Strin
         DatePicker(state = picker, title = null, headline = null, showModeToggle = true)
     }
 }
-

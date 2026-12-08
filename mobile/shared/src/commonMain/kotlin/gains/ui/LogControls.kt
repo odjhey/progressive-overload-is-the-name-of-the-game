@@ -209,4 +209,3 @@ internal fun LogTags(
         LogIconButton(LogGlyph.Plus, "Add tag", outlined = true, onClick = add)
     }
 }
-

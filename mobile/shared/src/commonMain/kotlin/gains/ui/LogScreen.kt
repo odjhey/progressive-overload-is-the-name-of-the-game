@@ -191,7 +191,7 @@ private fun LogFilters(
 @Composable
 internal fun LogEntryRow(
     entry: TrainingEntry, name: String, current: String, history: Boolean,
-    onMain: () -> Unit, onOpen: (EntryRequest) -> Unit,
+    onMain: () -> Unit, onOpen: (EntryRequest) -> Unit, calendar: Boolean = false,
 ) {
     Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, top = 5.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -199,10 +199,10 @@ internal fun LogEntryRow(
             .padding(vertical = 4.dp), verticalArrangement = Arrangement.Center) {
             Text(if (history) prettyDate(entry.trainingDate, current, true) else name,
                 fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 20.sp)
-            val summary = if (history) entry.groups.joinToString("\n", transform = ::groupLabel)
+            val summary = if (history || calendar) entry.groups.joinToString("\n", transform = ::groupLabel)
                 else groupLabel(entry.groups.first()) + if (entry.groups.size > 1) "  +${entry.groups.size - 1}" else ""
             Text(summary, fontSize = 14.sp, lineHeight = 19.sp)
-            if (!history) Text(prettyDate(entry.trainingDate, current), fontSize = 12.sp, color = logMuted)
+            if (!history && !calendar) Text(prettyDate(entry.trainingDate, current), fontSize = 12.sp, color = logMuted)
             if (history && entry.notes.isNotBlank()) Text(entry.notes, color = logMuted, fontSize = 13.sp,
                 lineHeight = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
@@ -292,4 +292,3 @@ private fun OrganizeDialog(
         }, dismissButton = { TextButton(onClick = close) { Text("Cancel", color = logInk) } })
     if (discard) DiscardDialog(onKeep = { discard = false }, onDiscard = onClose)
 }
-
