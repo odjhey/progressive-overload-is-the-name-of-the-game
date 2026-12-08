@@ -41,20 +41,22 @@ private val appColors = lightColorScheme(
 
 private enum class Slot { Log, Calendar, Timer, Settings }
 
+typealias SystemBackHandler = @Composable (enabled: Boolean, onBack: () -> Unit) -> Unit
+
 @Composable
-fun App(platform: AppPlatform) {
+fun App(platform: AppPlatform, systemBack: SystemBackHandler = { _, _ -> }) {
     val corner = RoundedCornerShape(5.dp)
     MaterialTheme(colorScheme = appColors, shapes = Shapes(corner, corner, corner, corner, corner)) {
         Surface(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                AppBody(platform)
+                AppBody(platform, systemBack)
             }
         }
     }
 }
 
 @Composable
-private fun AppBody(platform: AppPlatform) {
+private fun AppBody(platform: AppPlatform, systemBack: SystemBackHandler) {
     val repo = remember(platform) { TrainingRepository(platform) }
     val settings = remember(platform) { DeviceSettings(platform) }
     var loaded by remember(repo) { mutableStateOf(runCatching { repo.load() }) }
@@ -83,6 +85,11 @@ private fun AppBody(platform: AppPlatform) {
             feedback = null
         }
     }
+    systemBack(section != Slot.Log.name && request == null && !showTimer) {
+        section = Slot.Log.name
+        saved = null
+        feedback = null
+    }
     Column(Modifier.fillMaxHeight().widthIn(max = 768.dp).fillMaxWidth().safeDrawingPadding()) {
         Box(Modifier.fillMaxWidth().weight(1f)) {
             when {
@@ -107,7 +114,8 @@ private fun AppBody(platform: AppPlatform) {
                     { id -> requestedExercise = id; section = Slot.Log.name },
                 )
                 else -> LogScreen(repo = repo, state = state, onState = publish, onOpenEntry = { request = it },
-                    requestedExercise = requestedExercise, onExerciseHandled = { requestedExercise = null })
+                    requestedExercise = requestedExercise, onExerciseHandled = { requestedExercise = null },
+                    systemBack = systemBack)
             }
         }
         val justSaved = saved

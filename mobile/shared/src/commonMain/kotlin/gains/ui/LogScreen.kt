@@ -33,6 +33,7 @@ fun LogScreen(
     onOpenEntry: (EntryRequest) -> Unit,
     requestedExercise: String? = null,
     onExerciseHandled: () -> Unit = {},
+    systemBack: SystemBackHandler = { _, _ -> },
 ) {
     var exerciseId by rememberSaveable { mutableStateOf<String?>(null) }
     var month by rememberSaveable { mutableStateOf<String?>(null) }
@@ -51,6 +52,9 @@ fun LogScreen(
     val exercises = remember(document.exercises) { document.exercises.associateBy { it.id } }
     val grouped = remember(document.entries) { document.entries.sortedWith(recentEntries).groupBy { it.exerciseId } }
     val exercise = exercises[exerciseId]
+    systemBack(exercise != null || showFilters) {
+        if (exercise != null) exerciseId = null else showFilters = false
+    }
     val saveFilters = { filters: SavedFilters ->
         try {
             onState(repo.setFilters(state, filters))
