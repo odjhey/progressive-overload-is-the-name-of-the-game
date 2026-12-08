@@ -65,22 +65,22 @@ fun EntrySheet(
             AlertDialog(onDismissRequest = onClose, title = { Text("Entry unavailable") },
                 text = { Text(if (invalidDate) "Choose a valid training date." else "The selected entry is unavailable.") },
                 confirmButton = { TextButton(onClick = onClose) { Text("Close", color = logInk) } })
-            return@key
+        } else {
+            val exercise = if (directSource == null) matchingExercise(document.exercises, active.name)
+                else document.exercises.find { it.id == directSource.exerciseId }
+            val source = remember { directSource ?: document.entries.filter { it.exerciseId == exercise?.id }.minWithOrNull(recentEntries) }
+            val initial = remember {
+                val groups = source?.let { copyGroups(it, editing) }
+                    ?: listOf(EditableGroup(SetGroup(newId(), 3.0, 8.0, 0.0, if (defaultUnit == "lb") "lbs" else defaultUnit)))
+                EntryForm(
+                    exercise?.name ?: active.name.trim(), exercise?.id,
+                    if (editing) source!!.trainingDate else active.date ?: today(), groups,
+                    if (editing) source!!.notes else "", exercise?.tags.orEmpty(),
+                )
+            }
+            EntryFormSheet(base, repo, initial, source, editing, weightStep, onSaved, onDeleted, onClose,
+                preferencesWarning = preferencesWarning, editSource = { id -> active = EntryRequest(editId = id, date = active.date) })
         }
-        val exercise = if (directSource == null) matchingExercise(document.exercises, active.name)
-            else document.exercises.find { it.id == directSource.exerciseId }
-        val source = remember { directSource ?: document.entries.filter { it.exerciseId == exercise?.id }.minWithOrNull(recentEntries) }
-        val initial = remember {
-            val groups = source?.let { copyGroups(it, editing) }
-                ?: listOf(EditableGroup(SetGroup(newId(), 3.0, 8.0, 0.0, if (defaultUnit == "lb") "lbs" else defaultUnit)))
-            EntryForm(
-                exercise?.name ?: active.name.trim(), exercise?.id,
-                if (editing) source!!.trainingDate else active.date ?: today(), groups,
-                if (editing) source!!.notes else "", exercise?.tags.orEmpty(),
-            )
-        }
-        EntryFormSheet(base, repo, initial, source, editing, weightStep, onSaved, onDeleted, onClose,
-            preferencesWarning = preferencesWarning, editSource = { id -> active = EntryRequest(editId = id, date = active.date) })
     }
 }
 
