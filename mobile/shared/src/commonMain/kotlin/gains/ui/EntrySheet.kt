@@ -49,6 +49,7 @@ fun EntrySheet(
     onSaved: (LogState, TrainingEntry) -> Unit,
     onDeleted: (LogState) -> Unit,
     onClose: () -> Unit,
+    preferencesWarning: String? = null,
 ) {
     var active by remember(request) { mutableStateOf(request) }
     key(active) {
@@ -77,7 +78,7 @@ fun EntrySheet(
             )
         }
         EntryFormSheet(base, repo, initial, source, editing, weightStep, onSaved, onDeleted, onClose,
-            editSource = { id -> active = EntryRequest(editId = id, date = active.date) })
+            preferencesWarning = preferencesWarning, editSource = { id -> active = EntryRequest(editId = id, date = active.date) })
     }
 }
 
@@ -86,7 +87,7 @@ fun EntrySheet(
 private fun EntryFormSheet(
     base: LogState, repo: TrainingRepository, initial: EntryForm, source: TrainingEntry?, editing: Boolean,
     weightStep: Double, onSaved: (LogState, TrainingEntry) -> Unit, onDeleted: (LogState) -> Unit,
-    onClose: () -> Unit, editSource: (String) -> Unit,
+    onClose: () -> Unit, preferencesWarning: String?, editSource: (String) -> Unit,
 ) {
     val draftId = remember { if (editing) source!!.id else newId() }
     var form by remember { mutableStateOf(initial) }
@@ -154,6 +155,7 @@ private fun EntryFormSheet(
             HorizontalDivider(color = logLine)
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (!editing && preferencesWarning != null) LogProblem(preferencesWarning)
                 val previous = reference
                 if (!editing && previous != null) {
                     Row(Modifier.fillMaxWidth().background(logPaper, logShape).border(1.dp, logLine, logShape)
