@@ -2,6 +2,10 @@
 
 A local-first training log for iPhone, built with Kotlin Multiplatform and Compose Multiplatform. Log, Calendar, Timer and Settings share the Kotlin UI and training model. A small Swift host presents the app. UIKit handles the Files picker and system clipboard.
 
+<img src="screenshots/log.png" width="240" alt="iPhone Log with barbell squat, bench press and pull-up entries"> <img src="screenshots/calendar.png" width="240" alt="Calendar showing the same workout day with three entries and confirmed attendance">
+
+Captured on an iPhone SE simulator after restoring a synthetic backup exported by the web app.
+
 ## Run on a simulator
 
 Use an Apple Silicon Mac with Xcode, an installed iOS simulator runtime, and an arm64 JDK 17. The first build downloads the Gradle distribution and Kotlin/Compose dependencies. Open `iosApp/iosApp.xcodeproj`, select **ProgressiveOverload** and an iPhone simulator, and run. Xcode builds the shared Kotlin framework as part of the app build.
