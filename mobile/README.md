@@ -60,6 +60,8 @@ An Android 8.0 emulator (API 26) recorded a workout, reopened its history after 
 
 An Android 16 emulator (API 36) used the system document picker to restore the iPhone’s three-exercise backup. Before confirming replacement, it exported its existing log to Downloads. It then exported its restored log and a fresh browser profile loaded the file. Exercise and entry IDs, kg/lb/quantity groups, attendance, filters and historical metadata matched after a browser reload. The web app also recovered a workout and its saved search from the interrupted Android 8 export.
 
+All four Android device UI tests and all 12 shared JVM tests passed. Android lint reported zero errors and three SDK or dependency version advisories. Both debug and unsigned release APKs built successfully. The iOS simulator app also rebuilt and reopened its existing log after installing the update. Android testing used emulators.
+
 On 8 December 2026, all 12 shared tests passed on the JVM and on Kotlin/Native in an iPhone SE (3rd generation) simulator. All five iPhone UI tests passed, covering record and repeat across relaunch, calendar attendance and rest, clipboard merging, Files cancellation and restore after saving a safety backup. An 11-inch iPad Air simulator also recorded and repeated an exercise, recovered both entries after relaunch and kept its controls centered after rotation. [iPad landscape capture](screenshots/ipad-landscape.png)
 
 A synthetic three-exercise history traveled from the web app through iOS Files and back into a fresh web log. The two logs matched across exercise and entry IDs, kg/lb/quantity groups, workouts, filters and historical metadata. Separate iPhone checks covered all three original-format imports and byte-for-byte recovery of a damaged history file.
