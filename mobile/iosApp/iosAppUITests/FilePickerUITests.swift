@@ -35,9 +35,18 @@ final class FilePickerUITests: XCTestCase {
     }
 
     private func saveInFiles() {
-        tap(app.buttons["Save"])
+        let header = app.navigationBars.firstMatch
+        let save = app.buttons["Save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 30))
+        save.tap()
         let replace = app.buttons["Replace"]
-        if replace.waitForExistence(timeout: 1) { replace.tap() }
+        // The file provider can still be writing after the Save or Replace tap returns.
+        let decision = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            !header.exists || (replace.exists && replace.isHittable)
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [decision], timeout: 60), .completed)
+        if replace.exists { replace.tap() }
+        XCTAssertTrue(header.waitForNonExistence(timeout: 60))
     }
 
     private func cancelInFiles() {
