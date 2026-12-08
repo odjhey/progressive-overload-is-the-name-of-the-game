@@ -174,7 +174,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -eu\nif [ -z \"${JAVA_HOME:-}\" ]; then\n    JAVA_HOME=$(/usr/libexec/java_home -F -v 17 -a arm64 2>/dev/null) || JAVA_HOME=\"/Applications/Android Studio.app/Contents/jbr/Contents/Home\"\n    export JAVA_HOME\nfi\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+			shellScript = "set -eu\nhas_arm64_java() {\n    [ -n \"$1\" ] && [ -x \"$1/bin/java\" ] && /usr/bin/lipo \"$1/bin/java\" -verify_arch arm64 >/dev/null 2>&1\n}\nif ! has_arm64_java \"${JAVA_HOME:-}\"; then\n    JAVA_HOME=$(/usr/libexec/java_home -F -v 17 -a arm64 2>/dev/null) || JAVA_HOME=\"\"\nfi\nif ! has_arm64_java \"$JAVA_HOME\"; then\n    JAVA_HOME=\"/Applications/Android Studio.app/Contents/jbr/Contents/Home\"\nfi\nif ! has_arm64_java \"$JAVA_HOME\"; then\n    echo \"error: Set JAVA_HOME to an installed arm64 JDK 17 to build the Kotlin framework.\" >&2\n    exit 1\nfi\nexport JAVA_HOME\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
