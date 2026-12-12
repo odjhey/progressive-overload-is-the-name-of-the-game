@@ -6,3 +6,16 @@ xcuserdata/
 *.xcuserstate
 local.properties
 .idea/
+
+# Local release signing and distribution files
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+keystore.properties
+key.properties
+*.xcarchive/
+*.ipa
+*.aab
+*.apk

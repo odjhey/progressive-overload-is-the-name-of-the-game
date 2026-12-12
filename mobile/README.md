@@ -36,6 +36,8 @@ Run the shared data and timer tests with `./gradlew :shared:jvmTest`. Run the iP
 
 ## App Store release assets
 
+For the next update or a first submission on another app, see the [iOS release guide and 1.0 lessons](app-store/README.md).
+
 Xcode bundles two privacy manifests in the iOS archive. The app manifest declares no tracking, collected data types or direct use of required-reason APIs. The Skiko SDK manifest declares file timestamp reason `0A2A.1` for the `stat` and `fstat` calls in Compose's rendering library. App Store Connect also has a separate **App Privacy** questionnaire for the public product page. [App manifest](iosApp/iosApp/PrivacyInfo.xcprivacy) · [Skiko SDK manifest](iosApp/iosApp/SkikoPrivacy.bundle/PrivacyInfo.xcprivacy) · [JetBrains guidance](https://kotlinlang.org/docs/multiplatform/multiplatform-privacy-manifest.html#compose-multiplatform)
 
 In the app version's **Previews and Screenshots** section, use the three portrait PNGs for each display in filename order. They show the training log, a repeat workout draft and the calendar with synthetic training data. [Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
