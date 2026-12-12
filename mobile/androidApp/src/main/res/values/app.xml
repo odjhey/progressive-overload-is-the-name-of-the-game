@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Progressive Overload</string>
+    <color name="log_yellow">#F9D72F</color>
+    <style name="Theme.ProgressiveOverload" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/log_yellow</item>
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
